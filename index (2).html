@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Healthcare Appointment Booking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--text:#f2f2f2;--muted:#8a8a8a;--card:rgba(255,255,255,.035);--border:rgba(255,255,255,.12);--input:rgba(255,255,255,.05);--solid:#0a0a0a;--pink:#ffffff;--violet:#cfcfcf;--cyan:#d4d4d4;--danger:#fb7185;--ok:#d4d4d4;--warn:#fbbf24;--dot:rgba(255,255,255,.55);--g:linear-gradient(135deg,#ffffff,#b8b8b8);
+--bg:#000;
+color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="light"]{--text:#111;--muted:#666;--card:rgba(255,255,255,.9);--border:rgba(0,0,0,.12);--input:#fff;--solid:#fff;--pink:#111;--violet:#333;--cyan:#444;--ok:#555;--g:linear-gradient(135deg,#111,#444);
+--bg:#f5f5f5;color-scheme:light}
+html{scroll-padding-top:90px;scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg) fixed;color:var(--text);font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 20px 30px,var(--dot),transparent),radial-gradient(1px 1px at 90px 80px,var(--dot),transparent),radial-gradient(1.2px 1.2px at 130px 20px,var(--dot),transparent);background-size:150px 110px;opacity:.5}
+.bgx{display:none;position:fixed;left:50%;top:50%;width:clamp(260px,48vw,520px);aspect-ratio:1;transform:translate(-50%,-50%);z-index:0;pointer-events:none;opacity:.07;filter:drop-shadow(0 0 40px rgba(45,212,191,.4));animation:pulse 7s ease-in-out infinite}
+.bgx::before,.bgx::after{content:"";position:absolute;border-radius:9%;background:linear-gradient(160deg,#20b8cd,#0e5560)}
+.bgx::before{left:0;right:0;top:36%;bottom:36%}
+.bgx::after{top:0;bottom:0;left:36%;right:36%}
+:root[data-theme="light"] .bgx{opacity:.1}
+@keyframes pulse{50%{opacity:.11}}
+@keyframes tw{50%{opacity:.25;transform:scale(.7)}}
+.stars{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.star{position:absolute;border-radius:50%;background:#fff;animation:tw2 var(--d,4s) ease-in-out infinite}
+.star.sp4{background:none;border-radius:0;animation-name:tw;line-height:1}
+@keyframes tw2{0%,100%{opacity:.12}50%{opacity:1}}
+:root[data-theme="light"] .stars{display:none}
+.nav{position:sticky;top:calc(12px + env(safe-area-inset-top,0px));z-index:20;display:flex;gap:4px;align-items:center;width:max-content;max-width:calc(100% - 24px);margin:12px auto 0;padding:6px;border-radius:999px;background:var(--card);border:1px solid var(--border);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow-x:auto}
+.nav a{color:var(--text);text-decoration:none;font-weight:700;font-size:.9rem;padding:9px 14px;border-radius:999px;white-space:nowrap}
+.nav a:hover{background:rgba(255,255,255,.1)}
+.pill{background:var(--g);color:#000;border:none;font:inherit;font-weight:700;font-size:.9rem;padding:10px 18px;border-radius:999px;cursor:pointer;width:auto;box-shadow:0 8px 22px rgba(255,255,255,.12);text-decoration:none;display:inline-block}
+.wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:0 18px 40px}
+.hero{display:flex;gap:30px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:48px 0 36px}
+.hero-t{flex:1;min-width:280px}
+.hi{color:var(--cyan);font-weight:700}
+h1{font-family:"Inter Tight","Inter",system-ui,sans-serif;font-weight:600;font-size:clamp(2.2rem,7vw,4rem);line-height:1.05;margin:6px 0 16px;letter-spacing:-.035em;background:linear-gradient(180deg,#ffffff,#9fb3bd);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] h1{background:linear-gradient(90deg,#111,#555);-webkit-background-clip:text;background-clip:text}
+:root[data-theme="light"] .pill,:root[data-theme="light"] .btn,:root[data-theme="light"] .slot.sel,:root[data-theme="light"] .toast{color:#fff}
+.sub{color:var(--muted);max-width:470px;margin:0 0 22px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.outline{display:inline-block;color:var(--text);text-decoration:none;font-weight:700;padding:11px 22px;border-radius:999px;border:1px solid var(--border);background:var(--card)}
+.ringwrap{position:relative;flex:none}
+.ring{width:220px;height:220px;border-radius:50%;padding:9px;background:conic-gradient(from 200deg,#ffffff,#555555,#ffffff,#9a9a9a,#ffffff);box-shadow:0 0 60px rgba(255,255,255,.12)}
+.ring>div{width:100%;height:100%;border-radius:50%;background:var(--solid);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring .rs{font-family:"Inter Tight",sans-serif;font-weight:600;font-size:3.4rem;line-height:1;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ring .rl{color:var(--muted);font-size:.78rem;margin-top:6px}
+.sp{position:absolute;animation:tw 3s ease-in-out infinite;pointer-events:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+.card,.stat{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:18px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.card{margin-bottom:18px}
+.stat span{color:var(--muted);font-size:.78rem;display:block;font-weight:600}
+.stat b{font-family:"Inter Tight",sans-serif;font-size:1.7rem;font-weight:600}
+h2{font-family:"Inter Tight",sans-serif;font-size:1.15rem;font-weight:600;margin:0 0 6px}
+.hint{color:var(--muted);font-size:.85rem;margin:0 0 14px}
+label{display:block;font-size:.75rem;color:var(--muted);margin-bottom:5px;font-weight:700}
+input,select,textarea,button{font:inherit;padding:11px 14px;border-radius:14px;border:1px solid var(--border);background:var(--input);color:var(--text);width:100%;outline:none}
+select option{background:var(--solid);color:var(--text)}
+input:focus,select:focus,textarea:focus{border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,255,255,.18)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.btn{background:var(--g);color:#000;border:none;font-weight:700;cursor:pointer;border-radius:999px;box-shadow:0 8px 22px rgba(255,255,255,.12)}
+.ghost{width:auto;background:transparent;border:1px solid var(--border);color:var(--muted);padding:5px 12px;font-size:.78rem;cursor:pointer;border-radius:999px}
+.ghost:hover{color:var(--pink);border-color:var(--pink)}
+.ghost.arm{background:var(--danger);color:#fff;border-color:var(--danger)}
+.docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.doc{text-align:left;cursor:pointer;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;display:block}
+.doc:hover{border-color:var(--cyan)}
+.doc.sel{border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,255,255,.22)}
+.doc .av{width:46px;height:46px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:8px}
+.doc b{display:block}
+.doc small{color:var(--muted);display:block;font-size:.78rem}
+.doc .fee{color:var(--cyan);font-weight:700;font-size:.85rem;margin-top:4px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.slot{padding:9px 6px;border-radius:12px;text-align:center;font-size:.82rem;font-weight:700;cursor:pointer}
+.slot.sel{background:var(--g);color:#000;border-color:transparent}
+.slot:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.err{color:var(--danger);font-size:.85rem;min-height:1.2em;margin-top:8px}
+.tools{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.row:last-child{border-bottom:none}
+.row .info{flex:1;min-width:200px}
+.t{font-weight:700}
+.m{color:var(--muted);font-size:.8rem}
+.badge{display:inline-block;font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:99px;margin-left:6px}
+.b-Booked{background:rgba(255,255,255,.14);color:#fff}
+.b-Completed{background:rgba(255,255,255,.06);color:#a8a8a8}
+.b-Cancelled{background:rgba(251,113,133,.18);color:var(--danger)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.empty{color:var(--muted);text-align:center;padding:22px}
+.foot{text-align:center;color:var(--muted);font-size:.8rem}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(30px);background:var(--g);color:#000;padding:10px 20px;border-radius:99px;font-weight:700;font-size:.88rem;opacity:0;transition:.3s;pointer-events:none;z-index:30;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="bgx" aria-hidden="true"></div>
+<div class="stars" id="stars" aria-hidden="true"></div>
+<nav class="nav">
+  <a href="#doctors">Doctors</a><a href="#book">Book</a><a href="#appts">Appointments</a>
+  <button class="pill" id="theme">Theme</button>
+</nav>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="hero-t">
+      <div class="hi">Hi, book your visit</div>
+      <h1>Healthcare Appointment Booking</h1>
+      <p class="sub">Pick a doctor, choose a free time slot and confirm in seconds. Manage all your appointments in one place.</p>
+      <div class="cta"><a href="#doctors" class="pill">Book appointment</a><a href="#appts" class="outline">My appointments</a><button class="outline" id="demoBtn" style="width:auto;cursor:pointer;font-size:1rem">Load sample data</button></div>
+    </div>
+    <div class="ringwrap">
+      <div class="ring"><div><div class="rs" id="ringN">0</div><div class="rl">Upcoming visits</div></div></div>
+      <span class="sp" style="top:6px;right:-6px;color:#fff;font-size:1.8rem">✦</span>
+      <span class="sp" style="bottom:20px;left:-14px;color:#fff;font-size:1.2rem;animation-delay:-1s">✦</span>
+      <span class="sp" style="top:48%;right:-22px;color:#bdbdbd;font-size:.9rem;animation-delay:-2s">✦</span>
+    </div>
+  </section>
+
+  <div class="stats">
+    <div class="stat"><span>Total appointments</span><b id="sTotal">0</b></div>
+    <div class="stat"><span>Upcoming</span><b id="sUp">0</b></div>
+    <div class="stat"><span>Today</span><b id="sToday">0</b></div>
+    <div class="stat"><span>Completed</span><b id="sDone">0</b></div>
+    <div class="stat"><span>Cancelled</span><b id="sCan">0</b></div>
+  </div>
+
+  <section id="doctors" class="card">
+    <h2>1. Choose a doctor</h2>
+    <p class="hint">Tap a doctor to select.</p>
+    <div class="docs" id="docList"></div>
+  </section>
+
+  <section id="book" class="card">
+    <h2>2. Pick date and time</h2>
+    <p class="hint" id="selInfo">No doctor selected yet.</p>
+    <div class="grid">
+      <div><label for="date">Date</label><input id="date" type="date"></div>
+    </div>
+    <label style="margin-top:14px">Available slots</label>
+    <div class="slots" id="slots"></div>
+
+    <h2 style="margin-top:22px">3. Patient details</h2>
+    <div class="grid">
+      <div><label for="pname">Full name</label><input id="pname" placeholder="Your name"></div>
+      <div><label for="age">Age</label><input id="age" type="number" min="0" max="120" placeholder="25"></div>
+      <div><label for="phone">Phone (10 digits)</label><input id="phone" type="tel" maxlength="10" placeholder="9876543210"></div>
+    </div>
+    <div style="margin-top:12px"><label for="reason">Reason for visit</label><textarea id="reason" rows="2" placeholder="Fever, regular checkup…"></textarea></div>
+    <div style="margin-top:14px"><button class="btn" id="bookBtn">Confirm appointment</button></div>
+    <div class="err" id="err"></div>
+  </section>
+
+  <section id="appts" class="card">
+    <h2>My appointments</h2>
+    <div class="tools">
+      <input id="search" type="search" placeholder="Search name, doctor or ID…">
+      <select id="filter"><option value="All">All status</option><option>Booked</option><option>Completed</option><option>Cancelled</option></select>
+    </div>
+    <div id="list"></div>
+  </section>
+  <div class="foot">Book · Visit · Heal</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var DOCS = [
+  { id: 1, name: "Dr. Ananya Rao", spec: "Cardiologist", exp: 12, fee: 700, ico: "❤️" },
+  { id: 2, name: "Dr. Ravi Teja", spec: "General Physician", exp: 8, fee: 300, ico: "🩺" },
+  { id: 3, name: "Dr. Sneha Reddy", spec: "Dermatologist", exp: 6, fee: 500, ico: "🧴" },
+  { id: 4, name: "Dr. Kiran Kumar", spec: "Orthopedic", exp: 15, fee: 600, ico: "🦴" },
+  { id: 5, name: "Dr. Meena Iyer", spec: "Pediatrician", exp: 10, fee: 400, ico: "🧸" },
+  { id: 6, name: "Dr. Arjun Das", spec: "ENT Specialist", exp: 9, fee: 450, ico: "👂" }
+];
+var TIMES = ["09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30"];
+var KEY = "appts_v1", KEY_T = "theme_hc2";
+var appts = [], selDoc = null, selSlot = null, armed = null;
+var $ = function (id) { return document.getElementById(id); };
+
+function load() {
+  try { appts = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { appts = []; }
+  try { var t = localStorage.getItem(KEY_T); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(appts)); } catch (e) {} }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function today() {
+  var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 10);
+}
+function fmtTime(t) {
+  var p = t.split(":"), h = +p[0];
+  return (h % 12 || 12) + ":" + p[1] + " " + (h >= 12 ? "PM" : "AM");
+}
+function fmtDate(d) {
+  return new Date(d + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+}
+function toast(m) {
+  var t = $("toast"); t.textContent = m; t.classList.add("show");
+  clearTimeout(toast.h); toast.h = setTimeout(function () { t.classList.remove("show"); }, 2600);
+}
+function docById(id) { return DOCS.find(function (d) { return d.id === id; }); }
+function isTaken(docId, date, time) {
+  return appts.some(function (a) { return a.docId === docId && a.date === date && a.time === time && a.status !== "Cancelled"; });
+}
+
+function renderDocs() {
+  $("docList").innerHTML = DOCS.map(function (d) {
+    return "<button class=\"doc" + (selDoc === d.id ? " sel" : "") + "\" data-doc=\"" + d.id + "\"><div class=\"av\">" + d.ico + "</div><b>" + esc(d.name) + "</b><small>" + esc(d.spec) + " · " + d.exp + " yrs</small><div class=\"fee\">₹" + d.fee + " consultation</div></button>";
+  }).join("");
+}
+function renderSlots() {
+  var date = $("date").value, d = selDoc && docById(selDoc);
+  $("selInfo").textContent = d ? "Booking with " + d.name + " (" + d.spec + ")" : "No doctor selected yet. Choose one above.";
+  if (!d || !date) { $("slots").innerHTML = "<div class=\"m\">Select a doctor and a date to see slots.</div>"; return; }
+  var now = new Date(), isToday = date === today();
+  $("slots").innerHTML = TIMES.map(function (t) {
+    var past = isToday && (+t.slice(0, 2) * 60 + +t.slice(3)) <= now.getHours() * 60 + now.getMinutes();
+    var off = past || isTaken(d.id, date, t);
+    return "<button class=\"slot" + (selSlot === t ? " sel" : "") + "\" data-slot=\"" + t + "\"" + (off ? " disabled" : "") + ">" + fmtTime(t) + "</button>";
+  }).join("");
+}
+
+function book() {
+  var name = $("pname").value.trim(), age = parseInt($("age").value, 10),
+      phone = $("phone").value.trim(), date = $("date").value, reason = $("reason").value.trim();
+  var msg = "";
+  if (!selDoc) msg = "Please choose a doctor.";
+  else if (!date || date < today()) msg = "Please pick today or a future date.";
+  else if (!selSlot) msg = "Please select a time slot.";
+  else if (name.length < 2) msg = "Please enter the patient’s name.";
+  else if (isNaN(age) || age < 0 || age > 120) msg = "Please enter a valid age.";
+  else if (!/^[6-9]\d{9}$/.test(phone)) msg = "Enter a valid 10-digit phone number.";
+  else if (isTaken(selDoc, date, selSlot)) msg = "That slot was just taken. Please pick another.";
+  $("err").textContent = msg;
+  if (msg) return;
+  var a = { id: "HC" + String(Date.now()).slice(-6), docId: selDoc, date: date, time: selSlot, name: name, age: age, phone: phone, reason: reason, status: "Booked" };
+  appts.push(a); save();
+  toast("Booked! ID " + a.id + " with " + docById(selDoc).name + " on " + fmtDate(date) + ", " + fmtTime(selSlot));
+  selSlot = null; $("pname").value = ""; $("age").value = ""; $("phone").value = ""; $("reason").value = "";
+  renderSlots(); render();
+  $("appts").scrollIntoView({ behavior: "smooth" });
+}
+function setStatus(id, s) {
+  appts.forEach(function (a) { if (a.id === id) a.status = s; });
+  save(); renderSlots(); render(); toast("Appointment " + s.toLowerCase());
+}
+function remove(id) {
+  if (armed !== id) { armed = id; render(); clearTimeout(remove.h); remove.h = setTimeout(function () { armed = null; render(); }, 2500); return; }
+  appts = appts.filter(function (a) { return a.id !== id; });
+  armed = null; save(); renderSlots(); render(); toast("Appointment removed");
+}
+
+function render() {
+  var td = today();
+  var up = appts.filter(function (a) { return a.status === "Booked" && a.date >= td; }).length;
+  $("sTotal").textContent = appts.length;
+  $("sUp").textContent = up; $("ringN").textContent = up;
+  $("sToday").textContent = appts.filter(function (a) { return a.date === td && a.status !== "Cancelled"; }).length;
+  $("sDone").textContent = appts.filter(function (a) { return a.status === "Completed"; }).length;
+  $("sCan").textContent = appts.filter(function (a) { return a.status === "Cancelled"; }).length;
+
+  var q = $("search").value.trim().toLowerCase(), f = $("filter").value;
+  var shown = appts.filter(function (a) {
+    var d = docById(a.docId);
+    return (f === "All" || a.status === f) && (!q || (a.name + " " + d.name + " " + a.id).toLowerCase().indexOf(q) > -1);
+  }).sort(function (x, y) { return (x.date + x.time).localeCompare(y.date + y.time); });
+
+  $("list").innerHTML = shown.length ? shown.map(function (a) {
+    var d = docById(a.docId), live = a.status === "Booked";
+    return "<div class=\"row\"><div class=\"info\"><div class=\"t\">" + esc(a.name) + " (" + a.age + ")<span class=\"badge b-" + a.status + "\">" + a.status + "</span></div>" +
+      "<div class=\"m\">" + d.ico + " " + esc(d.name) + " · " + esc(d.spec) + "</div>" +
+      "<div class=\"m\">📅 " + fmtDate(a.date) + " · " + fmtTime(a.time) + " · 📞 " + esc(a.phone) + "</div>" +
+      (a.reason ? "<div class=\"m\">Reason: " + esc(a.reason) + "</div>" : "") +
+      "<div class=\"m\">ID: " + a.id + "</div></div><div class=\"acts\">" +
+      (live ? "<button class=\"ghost\" data-done=\"" + a.id + "\">Complete</button><button class=\"ghost\" data-cancel=\"" + a.id + "\">Cancel</button>" : "") +
+      "<button class=\"ghost" + (armed === a.id ? " arm" : "") + "\" data-del=\"" + a.id + "\">" + (armed === a.id ? "Sure?" : "Delete") + "</button></div></div>";
+  }).join("") : "<div class=\"empty\">" + (appts.length ? "No matching appointments." : "No appointments yet. Choose a doctor above to book ✦") + "</div>";
+}
+
+$("docList").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-doc]"); if (!b) return;
+  selDoc = +b.dataset.doc; selSlot = null; renderDocs(); renderSlots();
+  $("book").scrollIntoView({ behavior: "smooth" });
+});
+$("slots").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-slot]"); if (!b || b.disabled) return;
+  selSlot = b.dataset.slot; renderSlots();
+});
+$("date").addEventListener("change", function () { selSlot = null; renderSlots(); });
+$("bookBtn").addEventListener("click", book);
+$("search").addEventListener("input", render);
+$("filter").addEventListener("change", render);
+$("list").addEventListener("click", function (e) {
+  var t = e.target;
+  if (t.dataset.done) setStatus(t.dataset.done, "Completed");
+  if (t.dataset.cancel) setStatus(t.dataset.cancel, "Cancelled");
+  if (t.dataset.del) remove(t.dataset.del);
+});
+$("demoBtn").addEventListener("click", function () {
+  function d(n) { var x = new Date(); x.setDate(x.getDate() + n); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); }
+  var s = [
+    { docId: 1, date: d(1), time: "10:00", name: "Ravi Kumar", age: 45, phone: "9876543210", reason: "Chest pain checkup", status: "Booked" },
+    { docId: 2, date: d(1), time: "11:30", name: "Lakshmi Devi", age: 32, phone: "9123456780", reason: "Fever and cold", status: "Booked" },
+    { docId: 5, date: d(2), time: "15:00", name: "Baby Sai", age: 3, phone: "9988776655", reason: "Vaccination", status: "Booked" },
+    { docId: 3, date: d(-1), time: "09:30", name: "Anil Reddy", age: 28, phone: "9012345678", reason: "Skin allergy", status: "Completed" },
+    { docId: 4, date: d(3), time: "16:00", name: "Suresh Babu", age: 52, phone: "9345678901", reason: "Knee pain", status: "Cancelled" }
+  ];
+  s.forEach(function (a, i) {
+    a.id = "HC10010" + i;
+    if (!appts.some(function (x) { return x.id === a.id; })) appts.push(a);
+  });
+  save(); renderSlots(); render(); toast("Sample data loaded");
+  $("appts").scrollIntoView({ behavior: "smooth" });
+});
+$("theme").addEventListener("click", function () {
+  var n = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", n);
+  try { localStorage.setItem(KEY_T, n); } catch (e) {}
+});
+
+(function () {
+  var h = "";
+  for (var i = 0; i < 110; i++) {
+    var x = (Math.random() * 100).toFixed(1), y = (Math.random() * 100).toFixed(1),
+        d = (2 + Math.random() * 4).toFixed(1), dl = (Math.random() * 4).toFixed(1);
+    if (Math.random() < 0.12) {
+      h += "<span class=\"star sp4\" style=\"left:" + x + "%;top:" + y + "%;font-size:" + (10 + Math.random() * 10).toFixed(0) + "px;color:" + (Math.random() < 0.5 ? "#bdbdbd" : "#fff") + ";--d:" + d + "s;animation-delay:-" + dl + "s\">✦</span>";
+    } else {
+      var z = (1 + Math.random() * 2).toFixed(1);
+      h += "<span class=\"star\" style=\"left:" + x + "%;top:" + y + "%;width:" + z + "px;height:" + z + "px;--d:" + d + "s;animation-delay:-" + dl + "s\"></span>";
+    }
+  }
+  $("stars").innerHTML = h;
+})();
+load();
+$("date").min = today(); $("date").value = today();
+renderDocs(); renderSlots(); render();
+</script>
+</body>
+</html>
